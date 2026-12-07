@@ -55,17 +55,30 @@
     return result('EXACT', `${methods[method]} фото.`, source.field);
   }
 
+  const compareMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
   function paintPhoto(side, product) {
     const image = byId(`${side}-photo`);
     const placeholder = byId(`${side}-placeholder`);
     const caption = byId(`${side}-caption`);
     const photo = product?.photos[0];
+    const changed = Boolean(photo && image.getAttribute('src') !== photo.asset);
     image.hidden = !photo;
     placeholder.hidden = Boolean(photo);
     caption.textContent = product ? `${product.id}, строка ${product.row}` : side.toUpperCase();
     image.alt = photo ? `Фото товара ${product.id}` : '';
     if (photo) image.src = photo.asset;
     else image.removeAttribute('src');
+    if (changed && !compareMotion.matches) {
+      const slot = image.closest('.photo-slot');
+      const direction = side === 'rus' ? -1 : 1;
+      const startClip = side === 'rus' ? 'inset(5% 86% 5% 0)' : 'inset(5% 0 5% 86%)';
+      slot.getAnimations().forEach(animation => animation.cancel());
+      slot.animate([
+        { clipPath: startClip, transform: `translateX(${direction * 14}px)`, opacity: .5 },
+        { clipPath: 'inset(0 0 0 0)', transform: 'none', opacity: 1 },
+      ], { duration: 550, easing: 'cubic-bezier(.15,.83,.3,1)' });
+    }
   }
 
   function paintCandidate() {
@@ -148,14 +161,32 @@
 
   const dialog = byId('photo-zoom');
   const zoomControl = byId('zoom-pair');
+  const overlay = byId('pair-compare');
+  const wipe = byId('pair-wipe');
+  const overlayFrame = byId('overlap-frame');
+  const syncOverlay = () => overlayFrame.style.setProperty('--wipe', `${wipe.value}%`);
+  wipe.addEventListener('input', syncOverlay);
+  compareMotion.addEventListener('change', ({ matches }) => {
+    if (matches) for (const slot of byId('row-detail').querySelectorAll('.photo-slot')) slot.getAnimations().forEach(animation => animation.cancel());
+  });
   zoomControl.addEventListener('click', () => {
     const figures = [...byId('row-detail').querySelectorAll('figure')];
     const enlarged = figures.map((figure) => {
       const clone = figure.cloneNode(true);
-      clone.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+      clone.querySelectorAll('[hidden]').forEach(element => element.remove());
+      clone.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
       return clone;
     });
     byId('zoom-images').replaceChildren(...enlarged);
+    const rus = byId('rus-photo').getAttribute('src');
+    const it = byId('it-photo').getAttribute('src');
+    overlay.hidden = !(rus && it);
+    if (!overlay.hidden) {
+      byId('overlap-rus').src = rus;
+      byId('overlap-it').src = it;
+      wipe.value = 50;
+      syncOverlay();
+    }
     dialog.showModal();
   });
   dialog.addEventListener('click', (event) => {

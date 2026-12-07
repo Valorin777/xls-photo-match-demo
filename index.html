@@ -13,6 +13,7 @@
   <body>
     <a class="skip" href="#bench">Перейти к сравнению</a>
     <header class="top">
+      <span class="top-blur top-blur-soft" aria-hidden="true"></span><span class="top-blur top-blur-mid" aria-hidden="true"></span><span class="top-blur top-blur-deep" aria-hidden="true"></span>
       <nav class="site-width masthead" aria-label="Главная навигация">
         <a class="catalog-mark" href="#home"><span class="brand-symbol" aria-hidden="true"></span>Сверка фото</a>
         <div><a href="#bench">Сопоставление</a><a href="#books">Файлы</a></div>
@@ -30,7 +31,7 @@
         <button id="video-toggle" type="button" class="video-toggle" aria-controls="hero-film" hidden><span class="play-symbol" aria-hidden="true"></span><span id="video-label">Воспроизвести видео</span></button>
       </section>
 
-      <section class="site-width match-panel" id="bench" aria-labelledby="match-title">
+      <section class="site-width match-panel" id="bench" tabindex="-1" aria-labelledby="match-title">
         <div class="bench-title"><h2 id="match-title">Проверка 20 строк RUS</h2><p>Учебная подборка. Стенд пересчитывает расстояния на основе отпечатков фото, заранее извлечённых из книг.</p></div>
         <form id="match-form" class="match-controls">
           <label for="threshold">Допустимое расстояние pHash, бит из 64
@@ -82,7 +83,7 @@
         <noscript><p>Для интерактивного сравнения нужен JavaScript. Файлы и готовый отчёт можно скачать ниже.</p></noscript>
       </section>
 
-      <section class="fixture-files" id="books" aria-labelledby="files-title"><div class="site-width books-layout">
+      <section class="fixture-files" id="books" tabindex="-1" aria-labelledby="files-title"><div class="site-width books-layout">
         <div><h2 id="files-title">Учебные файлы</h2>
         <p>В готовой копии XLSX для порога 8 заполнены 14 пустых ячеек в колонке C. Встроенные фото, оформление и порядок строк сохранились. Для старого формата XLS предусмотрен отчёт сопоставлений без записи в книгу.</p></div>
         <div class="book-actions"><div class="links">
@@ -98,6 +99,19 @@
     <dialog id="photo-zoom" aria-labelledby="zoom-title">
       <div class="dialog-head"><h2 id="zoom-title">Фото для сравнения</h2><form method="dialog"><button type="submit" class="plain-button" autofocus>Закрыть</button></form></div>
       <div class="image-comparison" id="zoom-images"></div>
+      <section id="pair-compare" class="pair-compare" aria-labelledby="overlay-title" hidden>
+        <h3 id="overlay-title">Наложение снимков</h3>
+        <div class="overlap-frame" id="overlap-frame" aria-hidden="true">
+          <img id="overlap-it" alt=""><img id="overlap-rus" alt=""><span class="overlap-edge"></span>
+        </div>
+        <label for="pair-wipe">Доля снимка RUS</label>
+        <div class="wipe-scale"><span aria-hidden="true">IT</span><input id="pair-wipe" type="range" min="0" max="100" value="50"><span aria-hidden="true">RUS</span></div>
+      </section>
     </dialog>
+    <nav class="lower-dock" aria-label="Разделы на телефоне">
+      <span class="dock-selection" aria-hidden="true"></span>
+      <a href="#bench" aria-current="location" aria-label="Сравнение"><span class="dock-icon dock-compare" aria-hidden="true"></span><span class="dock-label" aria-hidden="true">Сравнение</span></a>
+      <a href="#books" aria-label="Файлы"><span class="dock-icon dock-books" aria-hidden="true"></span><span class="dock-label" aria-hidden="true">Файлы</span></a>
+    </nav>
   </body>
 </html>

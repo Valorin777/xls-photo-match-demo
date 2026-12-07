@@ -55,3 +55,21 @@ new IntersectionObserver(([entry]) => {
 
 filmControl.hidden = false;
 syncPlayback();
+
+const dock = document.querySelector('.lower-dock');
+const dockLinks = [...dock.querySelectorAll('a')];
+const proof = document.querySelector('#books');
+
+function syncNavigation() {
+  const proofTop = proof.getBoundingClientRect().top;
+  const reachesPageEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 16;
+  const onProof = proofTop < innerHeight * .42 || (reachesPageEnd && proofTop < innerHeight - 80);
+  dock.dataset.second = String(onProof);
+  for (const [index, link] of dockLinks.entries()) {
+    if (index === Number(onProof)) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll', syncNavigation, { passive: true });
+window.addEventListener('resize', syncNavigation);
+syncNavigation();
